@@ -1,18 +1,16 @@
-# Counter App
+# Simple Counter App
 
-A simple futuristic counter application built with HTML, CSS, and JavaScript.
+A simple counter application built with HTML, CSS, and JavaScript.
 
 ## Features
 - Increase counter
 - Decrease counter
 - Reset counter
-- Animated UI
-- Responsive design
 
 ## Technologies Used
-- HTML5
-- CSS3
+- HTML
+- CSS
 - JavaScript
 
 ## Live Demo
-Coming soon...
+View the project online using GitHub Pages.
