@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Counter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --border: #1e1e1e;
+      --accent: #c8f135;
+      --accent-dim: rgba(200, 241, 53, 0.08);
+      --accent-glow: rgba(200, 241, 53, 0.25);
+      --text: #f0f0f0;
+      --muted: #444;
+      --red: #ff3b3b;
+      --red-dim: rgba(255, 59, 59, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'DM Mono', monospace;
+      overflow: hidden;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Ambient glow */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: background 0.6s ease;
+    }
+
+    body.negative::after {
+      background: radial-gradient(circle, rgba(255,59,59,0.15) 0%, transparent 70%);
+    }
+
+    .card {
+      position: relative;
+      width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 48px 40px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top label */
+    .label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    /* Count display */
+    .count-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    #count {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 120px;
+      line-height: 1;
+      color: var(--accent);
+      text-shadow: 0 0 40px var(--accent-glow);
+      transition: color 0.4s ease, text-shadow 0.4s ease, transform 0.1s ease;
+      user-select: none;
+      letter-spacing: 0.02em;
+    }
+
+    body.negative #count {
+      color: var(--red);
+      text-shadow: 0 0 40px rgba(255,59,59,0.3);
+    }
+
+    #count.bump-up {
+      animation: bumpUp 0.18s ease;
+    }
+
+    #count.bump-down {
+      animation: bumpDown 0.18s ease;
+    }
+
+    @keyframes bumpUp {
+      0%   { transform: translateY(0) scale(1); }
+      40%  { transform: translateY(-8px) scale(1.04); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes bumpDown {
+      0%   { transform: translateY(0) scale(1); }
+      40%  { transform: translateY(6px) scale(0.97); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* Divider */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 28px 0;
+    }
+
+    /* Buttons */
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      width: 100%;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+      padding: 14px 0;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      letter-spacing: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    button:active::after {
+      opacity: 0.05;
+    }
+
+    .decrease {
+      background: var(--red-dim);
+      border: 1px solid rgba(255,59,59,0.2);
+      color: var(--red);
+    }
+
+    .decrease:hover {
+      background: rgba(255,59,59,0.14);
+      box-shadow: 0 0 16px rgba(255,59,59,0.12);
+      transform: translateY(-1px);
+    }
+
+    .decrease:active { transform: translateY(1px); }
+
+    .increase {
+      background: var(--accent-dim);
+      border: 1px solid rgba(200,241,53,0.2);
+      color: var(--accent);
+    }
+
+    .increase:hover {
+      background: rgba(200,241,53,0.14);
+      box-shadow: 0 0 16px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .increase:active { transform: translateY(1px); }
+
+    .reset {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      transition: border-color 0.2s, color 0.2s, transform 0.1s;
+    }
+
+    .reset:hover {
+      border-color: #333;
+      color: #888;
+      transform: translateY(-1px);
+    }
+
+    .reset:active { transform: translateY(1px); }
+
+    /* Step indicator */
+    .meta {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .meta span {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    #sign-label {
+      transition: color 0.4s;
+    }
+
+    body.negative #sign-label {
+      color: var(--red);
+    }
+
+    body:not(.negative) #sign-label {
+      color: var(--accent);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="label">Counter</div>
+
+    <div class="count-wrap">
+      <div id="count">0</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="buttons">
+      <button class="decrease" onclick="change(-1)" title="Decrease">−</button>
+      <button class="reset" onclick="resetCounter()">Reset</button>
+      <button class="increase" onclick="change(1)" title="Increase">+</button>
+    </div>
+
+    <div class="meta">
+      <span id="sign-label">neutral</span>
+      <span id="ops-label">0 ops</span>
+    </div>
+  </div>
+
+  <script>
+    let count = 0;
+    let ops = 0;
+
+    const countEl    = document.getElementById('count');
+    const signLabel  = document.getElementById('sign-label');
+    const opsLabel   = document.getElementById('ops-label');
+
+    function updateDisplay(direction) {
+      countEl.textContent = count;
+      opsLabel.textContent = `${ops} op${ops !== 1 ? 's' : ''}`;
+
+      if (count < 0) {
+        document.body.classList.add('negative');
+        signLabel.textContent = 'negative';
+      } else if (count > 0) {
+        document.body.classList.remove('negative');
+        signLabel.textContent = 'positive';
+      } else {
+        document.body.classList.remove('negative');
+        signLabel.textContent = 'neutral';
+      }
+
+      // Bump animation
+      countEl.classList.remove('bump-up', 'bump-down');
+      void countEl.offsetWidth; // reflow
+      if (direction > 0) countEl.classList.add('bump-up');
+      else if (direction < 0) countEl.classList.add('bump-down');
+    }
+
+    function change(delta) {
+      count += delta;
+      ops++;
+      updateDisplay(delta);
+    }
+
+    function resetCounter() {
+      count = 0;
+      ops = 0;
+      updateDisplay(0);
+    }
+  </script>
+</body>
+</html>
